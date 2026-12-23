@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b32">
+<title>Broiler Smart | نظام إدارة مزارع وعنابر الدواجن</title>
+<style>
+:root{
+  --green:#176b50;
+  --green-light:#1e8765;
+  --dark:#123b32;
+  --lime:#d9ef87;
+  --bg:#f3f7f5;
+  --card:#ffffff;
+  --text:#20332d;
+  --muted:#677872;
+  --line:#dde7e2;
+  --red:#c64242;
+  --red-bg:#fdecec;
+  --yellow:#9c6b12;
+  --yellow-bg:#fff5de;
+  --blue:#1e6091;
+  --blue-bg:#e8f3fa;
+  --good-bg:#e9f7ef;
+  --shadow:0 6px 24px rgba(18,59,50,0.06);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* Header */
+header{
+  background:linear-gradient(125deg,var(--dark),var(--green));
+  color:#fff;
+  padding:20px 4vw 18px;
+  box-shadow:0 4px 18px rgba(18,59,50,0.18);
+}
+.top-wrap{max-width:1280px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand-box{display:flex;align-items:center;gap:12px}
+.brand-logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);display:grid;place-items:center;font-size:24px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-0.3px}.brand span{color:var(--lime)}
+.sub{color:#d5e7df;font-size:12.5px;margin-top:2px}
+
+/* Live Weather Strip inside Header */
+.weather-bar{
+  background:rgba(255,255,255,0.10);
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:14px;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+  backdrop-filter:blur(6px);
+}
+.w-item{display:flex;flex-direction:column;min-width:68px}
+.w-item small{font-size:11px;color:#cfe4dc}
+.w-item strong{font-size:14px;color:#fff;white-space:nowrap}
+.w-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(217,239,135,0.18);
+  color:var(--lime);
+  border:1px solid rgba(217,239,135,0.35);
+  border-radius:999px;
+  padding:5px 11px;
+  font-size:11.5px;
+  font-weight:700;
+}
+.btn-refresh{
+  background:var(--lime);color:var(--dark);border:0;border-radius:9px;
+  padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;transition:.2s;
+}
+.btn-refresh:hover{filter:brightness(0.95);transform:translateY(-1px)}
+.btn-refresh:disabled{opacity:.65;cursor:wait}
+
+/* Selector Bar */
+.selector-bar{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:12px 4vw;
+  position:sticky;top:0;z-index:20;
+  box-shadow:0 3px 12px rgba(18,59,50,0.04);
+}
+.selector-inner{max-width:1280px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.sel-group label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.sel-group select{padding:8px 10px;border-radius:9px;border:1px solid #d4e0da;background:#f9fcfa;font-size:13px;font-weight:700;color:var(--dark);width:100%}
+.active-pill{
+  background:var(--good-bg);border:1px solid #c6e8d4;border-radius:10px;
+  padding:8px 12px;font-size:12px;color:var(--green);font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+
+/* Main Layout */
+main{max-width:1280px;margin:20px auto 40px;padding:0 16px}
+.notice{
+  background:#fff8e8;border:1px solid #f0d99d;color:#73551c;
+  padding:11px 15px;border-radius:12px;font-size:12.5px;line-height:1.7;margin-bottom:16px;
+}
+.notice b{color:#5e420e}
+.notice.info{background:var(--blue-bg);border-color:#c2dff2;color:#174a6e}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{
+  border:1px solid var(--line);background:#fff;color:var(--dark);
+  padding:10px 15px;border-radius:11px;cursor:pointer;font-weight:700;font-size:13px;
+  transition:.18s;display:inline-flex;align-items:center;gap:6px;
+}
+.tab:hover{border-color:var(--green);background:#f4faf7}
+.tab.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 12px rgba(23,107,80,0.22)}
+
+.panel{display:none;animation:fadeIn .22s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Cards & Grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 4px;color:var(--dark)}
+h3{font-size:16px;margin:0 0 10px;color:var(--dark)}
+.desc{color:var(--muted);font-size:12.5px;margin:0;line-height:1.6}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+
+.kpi{
+  background:#f6faf8;border:1px solid var(--line);border-radius:14px;padding:15px;
+  display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;
+}
+.kpi::after{content:"";position:absolute;top:0;right:0;width:4px;height:100%;background:var(--green);opacity:.85}
+.kpi.warn::after{background:#d4941f}
+.kpi.bad::after{background:var(--red)}
+.kpi.blue::after{background:var(--blue)}
+.kpi small{font-size:11.5px;color:var(--muted);font-weight:700}
+.kpi strong{font-size:21px;color:var(--dark)}
+.kpi span{font-size:11.5px;color:var(--muted)}
+
+/* Forms */
+label.lbl{display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--dark)}
+input,select,textarea{
+  width:100%;padding:10px 12px;border:1px solid #d4e0da;border-radius:10px;
+  background:#fff;outline:none;font-size:13.5px;transition:.15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(23,107,80,0.12)}
+.field{min-width:0}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13px;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.18s;
+}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-light)}
+.btn.secondary{background:#eaf3ee;color:var(--dark);border:1px solid #d5e4dc}
+.btn.secondary:hover{background:#dceae2}
+.btn.danger{background:var(--red-bg);color:var(--red);border:1px solid #f4cece}
+.btn.danger:hover{background:#fbd9d9}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+
+/* Status boxes */
+.status{padding:12px 14px;border-radius:11px;margin-top:12px;font-size:13px;line-height:1.7;font-weight:700}
+.status.good{background:var(--good-bg);color:#145c44;border:1px solid #c3e6d1}
+.status.warn{background:var(--yellow-bg);color:#7e530b;border:1px solid #f2da9e}
+.status.bad{background:var(--red-bg);color:#9d2626;border:1px solid #f2c4c4}
+.status.blue{background:var(--blue-bg);color:#174a6e;border:1px solid #bfdcf0}
+
+/* Tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+th{background:#f2f7f4;color:var(--dark);font-weight:800;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#fafdfb}
+
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.tag.good{background:var(--good-bg);color:var(--green)}
+.tag.warn{background:var(--yellow-bg);color:var(--yellow)}
+.tag.bad{background:var(--red-bg);color:var(--red)}
+
+/* Chart container */
+.chart-box{width:100%;background:#fbfdfc;border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--muted)}
+.leg-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:5px;vertical-align:middle}
+
+/* Toast Notification */
+.toast-container{position:fixed;bottom:18px;left:18px;z-index:999;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{
+  background:var(--dark);color:#fff;padding:11px 15px;border-radius:11px;font-size:13px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.22);border-right:4px solid var(--lime);
+  animation:slideUp .25s ease;
+}
+.toast.err{border-right-color:#ff7b7b;background:#591d1d}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* Onboarding & GPS Status */
+.onboarding-card{
+  background:linear-gradient(135deg,#f4fbf7,#ffffff);
+  border:2px dashed #9cccb7;
+  border-radius:18px;
+  padding:26px 22px;
+  margin-bottom:18px;
+}
+.onboarding-steps{
+  display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px;
+}
+.step-chip{
+  background:var(--good-bg);color:var(--green);border:1px solid #c3e6d1;
+  border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;
+}
+.gps-status{
+  font-size:12px;font-weight:700;padding:8px 12px;border-radius:9px;margin-top:8px;display:inline-block;
+  background:#edf4f0;color:var(--dark);
+}
+.gps-status.loading{background:var(--blue-bg);color:var(--blue)}
+.gps-status.ok{background:var(--good-bg);color:var(--green)}
+.gps-status.err{background:var(--red-bg);color:var(--red)}
+
+/* Footer */
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 16px;border-top:1px solid var(--line);background:#eef4f1}
+
+/* Print Styles */
+@media print{
+  header,.selector-bar,.tabs,.no-print,.toast-container,footer{display:none!important}
+  body{background:#fff}
+  main{margin:0;padding:0;max-width:100%}
+  .panel{display:none!important}
+  #reportPanel{display:block!important}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+}
+
+/* Responsive */
+@media(max-width:960px){
+  .selector-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .selector-inner,.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+  .brand{font-size:20px}
+  .weather-bar{width:100%;justify-content:space-between}
+  .tab{flex:1 1 calc(50% - 6px);justify-content:center;font-size:12px;padding:9px 8px}
+  .card{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-wrap">
+    <div class="brand-box">
+      <div class="brand-logo">🐔</div>
+      <div>
+        <div class="brand">Broiler <span>Smart</span></div>
+        <div class="sub">نظام إدارة مزارع وعنابر التسمين وربط الطقس الحي</div>
+      </div>
+    </div>
+
+    <div class="weather-bar" id="weatherBar">
+      <div class="w-item"><small>📍 الموقع</small><strong id="wLoc">جاري التحميل...</strong></div>
+      <div class="w-item"><small>🌡️ الحرارة الخارجية</small><strong id="wTemp">-- °م</strong></div>
+      <div class="w-item"><small>💧 الرطوبة</small><strong id="wHum">-- %</strong></div>
+      <div class="w-item"><small>🌬️ الرياح</small><strong id="wWind">-- كم/س</strong></div>
+      <div class="w-item"><small>🌤️ الحالة</small><strong id="wDesc">--</strong></div>
+      <div class="w-meta">
+        <span class="badge-pill" id="wCountdown">⏱️ التحديث القادم: 15:00</span>
+        <button class="btn-refresh" id="btnRefreshWeather" onclick="fetchWeather(true)">تحديث الآن</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="selector-bar no-print">
+  <div class="selector-inner">
+    <div class="sel-group">
+      <label>🏡 المزرعة النشطة</label>
+      <select id="selFarm" onchange="onSelectFarm()"></select>
+    </div>
+    <div class="sel-group">
+      <label>🏭 العنبر النشط</label>
+      <select id="selHouse" onchange="onSelectHouse()"></select>
+    </div>
+    <div class="sel-group">
+      <label>🐥 القطيع / الدورة النشطة</label>
+      <select id="selFlock" onchange="onSelectFlock()"></select>
+    </div>
+    <div class="active-pill" id="activeSummary">
+      <span>العمر: -- يوم</span>
+      <span>السلالة: --</span>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="notice no-print">
+    <b>تنبيه مهم بخصوص بيانات الطقس والإرشادات:</b>
+    بيانات الطقس والرطوبة الخارجية تُجلب تلقائيًا كل 15 دقيقة من مصدر مفتوح (<b>Open-Meteo API</b>) وليست نشرة رسمية صادرة عن الهيئة العامة للأرصاد الجوية المصرية. جميع منحنيات الأوزان والحرارة والتوصيات هي أدوات مساعدة استرشادية ويجب مراجعة دليل السلالة المعتمد وسلوك الطيور والطبيب البيطري/المهندس قبل اتخاذ قرارات التشغيل الحرجة.
+  </div>
+
+  <!-- Onboarding Banner (Shown when user has no farms yet) -->
+  <section id="onboardingBox" class="onboarding-card no-print" style="display:none">
+    <div class="card-head" style="margin-bottom:8px">
+      <div>
+        <h2>👋 مرحبًا بك في Broiler Smart — ابدأ بإدخال بيانات مزرعتك</h2>
+        <p class="desc">التطبيق يبدأ فارغًا تمامًا بدون بيانات وهمية. أدخل اسم مزرعتك وحدد موقعها بالـ GPS (أو اختر المحافظة والمركز) ليبدأ النظام في جلب الطقس الخارجي تلقائيًا كل 15 دقيقة وربطه بالتدفئة والتهوية.</p>
+      </div>
+    </div>
+    <div class="onboarding-steps">
+      <span class="step-chip">1️⃣ أدخل اسم المزرعة وحدد الموقع (GPS)</span>
+      <span class="step-chip">2️⃣ أضف أول عنبر (المراوح والأبعاد)</span>
+      <span class="step-chip">3️⃣ سجّل القطيع/الدورة وتابع النمو والطقس</span>
+    </div>
+    <div class="actions">
+      <button class="btn primary" onclick="switchTab('farmsPanel')">🏡 الانتقال لإضافة أول مزرعة</button>
+      <button class="btn secondary" onclick="detectGPS(true)">📍 تحديد موقعي الآن بالـ GPS</button>
+    </div>
+  </section>
+
+  <nav class="tabs no-print">
+    <button class="tab active" data-tab="dashPanel">📊 الرئيسية والطقس</button>
+    <button class="tab" data-tab="farmsPanel">🏡 المزارع والعنابر</button>
+    <button class="tab" data-tab="weightPanel">⚖️ الوزن والنمو</button>
+    <button class="tab" data-tab="hvacPanel">🔥 التدفئة والتهوية</button>
+    <button class="tab" data-tab="climatePanel">🌡️ حالة العنبر</button>
+    <button class="tab" data-tab="breedsPanel">🧬 السلالات</button>
+    <button class="tab" data-tab="reportPanel">📑 التقارير</button>
+  </nav>
+
+  <!-- 1. DASHBOARD -->
+  <section id="dashPanel" class="panel active">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>ملخص القطيع والمزرعة النشطة</h2>
+          <p class="desc" id="dashSubtitle">عرض لحظي لأهم مؤشرات الأداء والربط مع الطقس الخارجي.</p>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn secondary sm" onclick="switchTab('weightPanel')">+ تسجيل وزن</button>
+          <button class="btn primary sm" onclick="switchTab('hvacPanel')">مراجعة التدفئة والتهوية</button>
+        </div>
+      </div>
+
+      <div class="grid-4" id="dashKpis"></div>
+      <div id="dashAlerts"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>📈 مقارنة الوزن الفعلي بالمستهدف</h3>
+        <div class="chart-legend">
+          <span><i class="leg-dot" style="background:#176b50"></i>الوزن الفعلي (جم)</span>
+          <span><i class="leg-dot" style="background:#d4941f"></i>المستهدف الاسترشادي (جم)</span>
+        </div>
+        <div class="chart-box" id="dashChart"></div>
+      </div>
+      <div class="card">
+        <h3>🌦️ تأثير الطقس الخارجي الآن على العنبر</h3>
+        <div id="dashWeatherImpact"></div>
+        <div class="hint" id="wLastUpdated">آخر تحديث للطقس: --</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. WEIGHT & GROWTH -->
+  <section id="weightPanel" class="panel">
+    <div class="card">
+      <h2>⚖️ تسجيل قراءة وزن / نفوق يومي للقطيع النشط</h2>
+      <p class="desc">أدخل قراءات العينة لتحديث منحنى النمو وحساب معدل النمو اليومي (ADG) ونسبة الانحراف عن مستهدف السلالة تلقائيًا.</p>
+      <div class="grid-4">
+        <div class="field"><label class="lbl">التاريخ</label><input id="logDate" type="date"></div>
+        <div class="field"><label class="lbl">العمر (يوم)</label><input id="logAge" type="number" min="0" max="90" placeholder="تلقائي حسب تاريخ التسكين"></div>
+        <div class="field"><label class="lbl">عدد طيور العينة</label><input id="logSample" type="number" min="1" value="50"></div>
+        <div class="field"><label class="lbl">متوسط الوزن الفعلي (جرام)</label><input id="logWeight" type="number" min="1" placeholder="مثال: 920"></div>
+        <div class="field"><label class="lbl">النفوق اليومي (طائر)</label><input id="logMort" type="number" min="0" value="0"></div>
+        <div class="field" style="grid-column:span 2"><label class="lbl">ملاحظات (جودة الفرشة، العلف، السلوك...)</label><input id="logNote" type="text" placeholder="مثال: تجانس جيد ونشاط ممتاز"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="addWeightLog()">حفظ القراءة</button>
+        <button class="btn secondary" onclick="fillExpectedAge()">ملء العمر تلقائيًا</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📊 منحنى النمو: الفعلي مقابل المستهدف</h3>
+      <div class="chart-legend">
+        <span><i class="leg-dot" style="background:#176b50"></i>الوزن الفعلي (جم)</span>
+        <span><i class="leg-dot" style="background:#d4941f"></i>المستهدف الاسترشادي (جم)</span>
+      </div>
+      <div class="chart-box" id="growthChart"></div>
+      <div class="grid-4" style="margin-top:14px" id="growthKpis"></div>
+    </div>
+
+    <div class="card">
+      <h3>سجل قراءات الوزن والنفوق</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>العمر (يوم)</th>
+              <th>العينة</th>
+              <th>الوزن الفعلي (جم)</th>
+              <th>المستهدف (جم)</th>
+              <th>الفرق / %</th>
+              <th>النفوق</th>
+              <th>ملاحظات</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HEATING & VENTILATION -->
+  <section id="hvacPanel" class="panel">
+    <div class="card">
+      <h2>🔥 التدفئة والتحضين (مرتبط بالطقس الخارجي الحي)</h2>
+      <p class="desc">يقارن النظام بين الحرارة المستهدفة لعمر القطيع والسلالة، والحرارة الداخلية المقاسة، والحرارة الخارجية الحالية من Open-Meteo لحساب توصية حمل التدفئة.</p>
+      <div class="grid-3">
+        <div class="field"><label class="lbl">الحرارة المقاسة عند مستوى الطيور (°م)</label><input id="heatInsideTemp" type="number" step="0.1" value="28"></div>
+        <div class="field"><label class="lbl">الرطوبة الداخلية (%)</label><input id="heatInsideRh" type="number" min="0" max="100" value="60"></div>
+        <div class="field"><label class="lbl">عمر الطيور المستخدم للحساب (يوم)</label><input id="heatAge" type="number" min="1" max="90"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="calcHeating()">تقييم التدفئة وحمل الحرارة</button>
+      </div>
+      <div id="heatOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>💨 التهوية وسعة المراوح (مرتبط بالطقس الخارجي الحي)</h2>
+      <p class="desc">تُملأ بيانات العنبر (المراوح والأبعاد) وعدد الطيور تلقائيًا من العنبر والقطيع النشطين، مع توصية ذكية بناءً على الرطوبة والحرارة والرياح الخارجية.</p>
+      <div class="grid-4">
+        <div class="field"><label class="lbl">العدد الحي الحالي</label><input id="ventBirds" type="number" min="1"></div>
+        <div class="field"><label class="lbl">متوسط وزن الطائر (كجم)</label><input id="ventKg" type="number" step="0.01" min="0.05"></div>
+        <div class="field"><label class="lbl">معدل التهوية المطلوب (م³/ساعة/كجم)</label><input id="ventRate" type="number" step="0.05" min="0.05" value="0.7"></div>
+        <div class="field"><label class="lbl">عدد المراوح العاملة</label><input id="ventFans" type="number" min="0"></div>
+        <div class="field"><label class="lbl">سعة المروحة الفعلية (م³/ساعة)</label><input id="ventFanCap" type="number" min="0"></div>
+        <div class="field"><label class="lbl">عرض العنبر (م)</label><input id="ventWidth" type="number" step="0.1" min="0"></div>
+        <div class="field"><label class="lbl">طول العنبر (م)</label><input id="ventLength" type="number" step="0.1" min="0"></div>
+        <div class="field"><label class="lbl">نمط التهوية المستهدف</label>
+          <select id="ventMode">
+            <option value="min">تهوية دنيا (شتوية / تحضين)</option>
+            <option value="trans" selected>تهوية انتقالية</option>
+            <option value="tunnel">تهوية نفقية (تبريد)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="calcVentilation()">احسب التهوية والتوصية</button>
+      </div>
+      <div id="ventOut"></div>
+    </div>
+  </section>
+
+  <!-- 4. CLIMATE STATUS -->
+  <section id="climatePanel" class="panel">
+    <div class="card">
+      <h2>🌡️ تقييم حالة الجو ومؤشر الإجهاد الحراري (THI)</h2>
+      <p class="desc">دمج بيانات الداخل مع الطقس الخارجي الحي لتقييم جودة الجو داخل العنبر واكتشاف مخاطر الإجهاد الحراري أو البرودة أو ارتفاع الرطوبة.</p>
+      <div class="grid-3">
+        <div class="field"><label class="lbl">الحرارة داخل العنبر (°م)</label><input id="cliTemp" type="number" step="0.1" value="26"></div>
+        <div class="field"><label class="lbl">الرطوبة داخل العنبر (%)</label><input id="cliRh" type="number" min="0" max="100" value="60"></div>
+        <div class="field"><label class="lbl">عمر القطيع (يوم)</label><input id="cliAge" type="number" min="1" max="90"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="calcClimate()">قيّم حالة العنبر الآن</button>
+      </div>
+      <div id="climateOut"></div>
+    </div>
+  </section>
+
+  <!-- 5. FARMS, HOUSES & FLOCKS -->
+  <section id="farmsPanel" class="panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>🏡 إدارة المزارع وتحديد الموقع (GPS / المحافظة والمركز)</h2>
+          <p class="desc">أضف أكثر من مزرعة واربطها بإحداثياتها ليتم تحديث الطقس الخارجي تلقائيًا عند التبديل بين المزارع.</p>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button class="btn primary" onclick="detectGPS(false)">📍 تحديد موقع المزرعة بالـ GPS</button>
+          <button class="btn danger sm" onclick="resetAllData()">🗑️ مسح كل البيانات والبدء من جديد</button>
+        </div>
+      </div>
+      <div id="gpsStatus" class="gps-status" style="display:none"></div>
+
+      <div class="grid-3" style="margin-top:12px">
+        <div class="field"><label class="lbl">اسم المزرعة</label><input id="farmName" placeholder="مثال: مزرعة النور - قويسنا"></div>
+        <div class="field"><label class="lbl">المحافظة</label><select id="farmGov" onchange="populateDistricts()"></select></div>
+        <div class="field"><label class="lbl">المركز / المدينة</label><select id="farmDist" onchange="applyDistrictCoords()"></select></div>
+        <div class="field"><label class="lbl">خط العرض (Latitude)</label><input id="farmLat" type="number" step="0.0001" placeholder="30.5586"></div>
+        <div class="field"><label class="lbl">خط الطول (Longitude)</label><input id="farmLng" type="number" step="0.0001" placeholder="31.1489"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="saveFarm()">إضافة / حفظ المزرعة</button>
+        <button class="btn secondary" onclick="resetFarmForm()">مسح الحقول</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المزرعة</th><th>المحافظة / المركز</th><th>الإحداثيات</th><th>عدد العنابر</th><th>إجراء</th></tr></thead>
+          <tbody id="farmsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🏭 إدارة العنابر (داخل المزرعة النشطة)</h3>
+        <div class="grid-2">
+          <div class="field"><label class="lbl">اسم العنبر</label><input id="houseName" placeholder="مثال: عنبر 2"></div>
+          <div class="field"><label class="lbl">سعة الطيور</label><input id="houseCap" type="number" min="100" value="10000"></div>
+          <div class="field"><label class="lbl">الطول (م)</label><input id="houseLen" type="number" step="0.5" value="100"></div>
+          <div class="field"><label class="lbl">العرض (م)</label><input id="houseWid" type="number" step="0.5" value="12"></div>
+          <div class="field"><label class="lbl">عدد المراوح</label><input id="houseFans" type="number" min="0" value="4"></div>
+          <div class="field"><label class="lbl">سعة المروحة الفعلية (م³/ساعة)</label><input id="houseFanCap" type="number" min="0" value="30000"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="addHouse()">إضافة عنبر للمزرعة النشطة</button>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:420px">
+            <thead><tr><th>العنبر</th><th>المساحة</th><th>المراوح</th><th>السعة</th><th>إجراء</th></tr></thead>
+            <tbody id="housesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🐥 إدارة القطعان / الدورات (داخل العنبر النشط)</h3>
+        <div class="grid-2">
+          <div class="field"><label class="lbl">اسم الدورة / القطيع</label><input id="flockName" placeholder="مثال: دورة شتاء 2026"></div>
+          <div class="field"><label class="lbl">السلالة</label><select id="flockBreed"></select></div>
+          <div class="field"><label class="lbl">تاريخ التسكين</label><input id="flockDate" type="date"></div>
+          <div class="field"><label class="lbl">عدد الطيور الأولي</label><input id="flockCount" type="number" min="1" value="10000"></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick="addFlock()">إضافة دورة للعنبر النشط</button>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:420px">
+            <thead><tr><th>الدورة</th><th>السلالة</th><th>التسكين / العمر</th><th>العدد الحي</th><th>إجراء</th></tr></thead>
+            <tbody id="flocksTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. BREEDS DATABASE -->
+  <section id="breedsPanel" class="panel">
+    <div class="card">
+      <h2>🧬 قاعدة بيانات السلالات ومنحنيات النمو والحرارة</h2>
+      <p class="desc">بيانات استرشادية مسبقة التعبئة لـ Ross 308 و Cobb 500 و Arbor Acres و Hubbard. يمكنك تعديل أي سلالة أو إضافة سلالة جديدة وفق دليل السلالة الفعلي.</p>
+
+      <div class="grid-3">
+        <div class="field"><label class="lbl">اسم السلالة</label><input id="brName" placeholder="مثال: Ross 308 (معدل)"></div>
+        <div class="field"><label class="lbl">نوع الطائر</label><input id="brType" value="دجاج لاحم (تسمين)"></div>
+        <div class="field"><label class="lbl">حرارة اليوم الأول (°م)</label><input id="brTemp0" type="number" step="0.5" value="32"></div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="lbl">الأوزان المستهدفة بالجرام للأيام (0, 7, 14, 21, 28, 35, 42) — مفصولة بفاصلة</label>
+        <input id="brWeights" placeholder="42, 190, 520, 980, 1550, 2150, 2750">
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label class="lbl">درجات الحرارة المستهدفة (°م) للأيام (0, 7, 14, 21, 28, 35, 42) — مفصولة بفاصلة</label>
+        <input id="brTemps" placeholder="32, 30, 28, 26, 24, 22, 21">
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="saveBreed()">إضافة / تحديث السلالة</button>
+        <button class="btn secondary" onclick="resetBreedForm()">إلغاء التعديل</button>
+      </div>
+      <input type="hidden" id="brEditId">
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>السلالة</th>
+              <th>النوع</th>
+              <th>أوزان (0 → 42 يوم) جم</th>
+              <th>حرارة (0 → 42 يوم) °م</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="breedsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. REPORTS -->
+  <section id="reportPanel" class="panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>📑 التقرير الشامل للقطيع النشط</h2>
+          <p class="desc">تقرير جاهز للطباعة أو الحفظ بصيغة PDF، بالإضافة إلى تصدير بيانات السجل كملف CSV متوافق مع Excel.</p>
+        </div>
+        <div class="actions no-print" style="margin-top:0">
+          <button class="btn secondary" onclick="exportCSV()">⬇️ تصدير CSV (Excel)</button>
+          <button class="btn primary" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Broiler Smart © <span id="year"></span> — نظام إدارة مزارع الدواجن المتكامل | بيانات الطقس من Open-Meteo (غير رسمية).
+</footer>
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ================= EGYPT LOCATIONS DATABASE =================
+const EGYPT_LOCS = {
+  "المنوفية": {
+    "قويسنا": [30.5586, 31.1489],
+    "شبين الكوم": [30.5526, 31.0101],
+    "أشمون": [30.2966, 30.9765],
+    "منوف": [30.4664, 30.9317],
+    "الباجور": [30.4316, 31.0338],
+    "السادات": [30.3694, 30.5067]
+  },
+  "القليوبية": {
+    "بنها": [30.4591, 31.1822],
+    "طوخ": [30.3547, 31.2016],
+    "قليوب": [30.1792, 31.2056],
+    "شبرا الخيمة": [30.1286, 31.2422]
+  },
+  "الشرقية": {
+    "الزقازيق": [30.5877, 31.5020],
+    "العاشر من رمضان": [30.2994, 31.7417],
+    "بلبيس": [30.4191, 31.5619],
+    "منيا القمح": [30.5142, 31.3489]
+  },
+  "الغربية": {
+    "طنطا": [30.7865, 31.0004],
+    "المحلة الكبرى": [30.9706, 31.1669],
+    "كفر الزيات": [30.8256, 30.8186]
+  },
+  "الدقهلية": {
+    "المنصورة": [31.0409, 31.3785],
+    "ميت غمر": [30.7155, 31.2610],
+    "السنبلاوين": [30.8842, 31.4608]
+  },
+  "البحيرة": {
+    "دمنهور": [31.0379, 30.4726],
+    "وادي النطرون": [30.3792, 30.3528],
+    "كفر الدوار": [31.1355, 30.1297]
+  },
+  "الجيزة": {
+    "مدينة 6 أكتوبر": [29.9723, 30.9410],
+    "البدرشين": [29.8506, 31.2683],
+    "أطفيح": [29.4090, 31.2535]
+  },
+  "القاهرة": {
+    "مدينة نصر": [30.0561, 31.3301],
+    "الشروق": [30.1180, 31.6096],
+    "حلوان": [29.8414, 31.3008]
+  },
+  "الإسكندرية": {
+    "برج العرب": [30.8756, 29.5553],
+    "العامرية": [31.0067, 29.8056]
+  },
+  "الفيوم": {
+    "الفيوم": [29.3084, 30.8428],
+    "سنورس": [29.4084, 30.8655]
+  },
+  "بني سويف": {
+    "بني سويف": [29.0661, 31.0994],
+    "الواسطى": [29.3381, 31.2044]
+  },
+  "المنيا": {
+    "المنيا": [28.1099, 30.7503],
+    "ملوي": [27.7314, 30.8416]
+  },
+  "أسيوط": {
+    "أسيوط": [27.1809, 31.1837]
+  },
+  "سوهاج": {
+    "سوهاج": [26.5569, 31.6948]
+  }
+};
+
+const DAYS_POINTS = [0, 7, 14, 21, 28, 35, 42];
+const STORAGE_KEY = "broiler_smart_v2_state";
+const WEATHER_KEY = "broiler_smart_v2_weather";
+const REFRESH_SECONDS = 15 * 60; // 15 minutes
+
+// ================= DEFAULT STATE =================
+function daysAgoStr(n){
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0,10);
+}
+
+const DEFAULT_STATE = {
+  activeFarmId: "farm_1",
+  activeHouseId: "house_1",
+  activeFlockId: "flock_1",
+  breeds: [
+    {
+      id: "br_ross308",
+      name: "Ross 308",
+      type: "دجاج لاحم (تسمين)",
+      weights: [42, 190, 520, 980, 1550, 2150, 2750],
+      temps: [32, 30, 28, 26, 24, 22, 21]
+    },
+    {
+      id: "br_cobb500",
+      name: "Cobb 500",
+      type: "دجاج لاحم (تسمين)",
+      weights: [42, 180, 500, 950, 1500, 2100, 2700],
+      temps: [32, 29.5, 27.5, 25.5, 23.5, 21.5, 20.5]
+    },
+    {
+      id: "br_arbor",
+const STORAGE_KEY = "broiler_smart_v3_state";
+const WEATHER_KEY = "broiler_smart_v3_weather_map";
+const REFRESH_SECONDS = 15 * 60; // 15 minutes
+
+// ================= DEFAULT STATE (EMPTY USER-DRIVEN) =================
+const DEFAULT_STATE = {
+  activeFarmId: null,
+  activeHouseId: null,
+  activeFlockId: null,
+  breeds: [
+    {
+      id: "br_ross308",
+      name: "Ross 308",
+      type: "دجاج لاحم (تسمين)",
+      weights: [42, 190, 520, 980, 1550, 2150, 2750],
+      temps: [32, 30, 28, 26, 24, 22, 21]
+    },
+    {
+      id: "br_cobb500",
+      name: "Cobb 500",
+      type: "دجاج لاحم (تسمين)",
+      weights: [42, 180, 500, 950, 1500, 2100, 2700],
+      temps: [32, 29.5, 27.5, 25.5, 23.5, 21.5, 20.5]
+    },
+    {
+      id: "br_arbor",
+      name: "Arbor Acres",
+      type: "دجاج لاحم (تسمين)",
+      weights: [41, 185, 510, 965, 1520, 2120, 2720],
+      temps: [32, 30, 28, 26, 24, 22, 21]
+    },
+    {
+      id: "br_hubbard",
+      name: "Hubbard",
+      type: "دجاج لاحم (تسمين)",
+      weights: [41, 178, 495, 935, 1480, 2060, 2640],
+      temps: [32, 29.5, 27.5, 25.5, 23.5, 21.5, 21]
+    }
+  ],
+  farms: [],
+  houses: [],
+  flocks: [],
+  logs: []
+};
+
+let state = loadState();
+let weatherMap = loadWeatherMap();
+let weather = null;
+let countdown = REFRESH_SECONDS;
+let countdownTimer = null;
+
+// ================= STORAGE & HELPERS =================
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && Array.isArray(parsed.breeds)) return parsed;
+    }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function loadWeatherMap(){
+  try{
+    const raw = localStorage.getItem(WEATHER_KEY);
+    if(raw) return JSON.parse(raw) || {};
+  }catch(e){}
+  return {};
+}
+function saveWeather(farmId, data){
+  weather = data;
+  if(farmId){
+    weatherMap[farmId] = data;
+    localStorage.setItem(WEATHER_KEY, JSON.stringify(weatherMap));
+  }
+}
+function syncActiveWeather(){
+  const farm = getActiveFarm();
+  weather = (farm && weatherMap[farm.id]) ? weatherMap[farm.id] : null;
+}
+function uid(prefix){ return prefix + "_" + Date.now() + "_" + Math.floor(Math.random()*999); }
+function toast(msg, isErr=false){
+  const el = document.createElement("div");
+  el.className = "toast" + (isErr ? " err" : "");
+  el.textContent = msg;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 3800);
+}
+function getActiveFarm(){ return state.farms.find(f=>f.id===state.activeFarmId) || state.farms[0] || null; }
+function getActiveHouse(){
+  const f = getActiveFarm();
+  if(!f) return null;
+  return state.houses.find(h=>h.id===state.activeHouseId && h.farmId===f.id) || state.houses.find(h=>h.farmId===f.id) || null;
+}
+function getActiveFlock(){
+  const h = getActiveHouse();
+  if(!h) return null;
+  return state.flocks.find(fl=>fl.id===state.activeFlockId && fl.houseId===h.id) || state.flocks.find(fl=>fl.houseId===h.id) || null;
+}
+function getBreed(id){ return state.breeds.find(b=>b.id===id) || state.breeds[0]; }
+function calcAgeDays(startDate){
+  if(!startDate) return 0;
+  const s = new Date(startDate + "T00:00:00");
+  const n = new Date();
+  const diff = Math.floor((n - s) / (1000*60*60*24));
+  return Math.max(0, diff);
+}
+function interpolateCurve(points, arr, age){
+  if(age <= points[0]) return arr[0];
+  if(age >= points[points.length-1]) return arr[arr.length-1];
+  for(let i=0;i<points.length-1;i++){
+    if(age >= points[i] && age <= points[i+1]){
+      const f = (age - points[i]) / (points[i+1] - points[i]);
+      return arr[i] + (arr[i+1] - arr[i]) * f;
+    }
+  }
+  return arr[arr.length-1];
+}
+function getFlockLogs(flockId){
+  return state.logs.filter(l=>l.flockId===flockId).sort((a,b)=>a.age-b.age || a.date.localeCompare(b.date));
+}
+function getTotalMortality(flockId){
+  return getFlockLogs(flockId).reduce((sum,l)=>sum + (Number(l.mortality)||0), 0);
+}
+function getLiveBirds(flock){
+  if(!flock) return 0;
+  return Math.max(0, (Number(flock.initialCount)||0) - getTotalMortality(flock.id));
+}
+function getLatestWeight(flockId){
+  const logs = getFlockLogs(flockId);
+  return logs.length ? logs[logs.length-1] : null;
+}
+
+// ================= WEATHER (OPEN-METEO) =================
+function weatherCodeText(code){
+  const map = {
+    0:"صحو", 1:"غالبًا صحو", 2:"غائم جزئيًا", 3:"غائم",
+    45:"ضباب", 48:"ضباب كثيف", 51:"رذاذ خفيف", 53:"رذاذ متوسط",
+    61:"مطر خفيف", 63:"مطر متوسط", 65:"مطر غزير",
+    80:"زخات مطر", 95:"عاصفة رعدية"
+  };
+  return map[code] || "متقلب";
+}
+
+async function fetchWeather(manual=false){
+  const farm = getActiveFarm();
+  if(!farm){
+    weather = null;
+    renderWeatherBar(false);
+    return;
+  }
+  const btn = document.getElementById("btnRefreshWeather");
+  btn.disabled = true;
+  btn.textContent = "جاري التحديث...";
+
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(farm.lat)}&longitude=${encodeURIComponent(farm.lng)}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
+  try{
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("فشل الاتصال بمصدر الطقس");
+    const json = await res.json();
+    const cur = json.current || {};
+    const data = {
+      farmId: farm.id,
+      location: `${farm.gov} - ${farm.dist}`,
+      temp: Number(cur.temperature_2m),
+      humidity: Number(cur.relative_humidity_2m),
+      wind: Number(cur.wind_speed_10m),
+      code: Number(cur.weather_code),
+      time: new Date().toISOString()
+    };
+    saveWeather(farm.id, data);
+    countdown = REFRESH_SECONDS;
+    renderWeatherBar();
+    renderDashboard();
+    calcHeating(true);
+    calcVentilation(true);
+    calcClimate(true);
+    if(manual) toast("تم تحديث الطقس الخارجي وإعادة حساب التدفئة والتهوية بنجاح.");
+  }catch(err){
+    syncActiveWeather();
+    renderWeatherBar(true);
+    if(manual) toast("تعذر جلب الطقس المباشر؛ يتم عرض آخر قراءة محفوظة لهذه المزرعة.", true);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "تحديث الآن";
+  }
+}
+
+function renderWeatherBar(offline=false){
+  const farm = getActiveFarm();
+  document.getElementById("wLoc").textContent = farm ? `${farm.gov} - ${farm.dist} (${farm.lat.toFixed(2)}, ${farm.lng.toFixed(2)})` : "أضف مزرعة أولاً";
+  if(weather && Number.isFinite(weather.temp)){
+    document.getElementById("wTemp").textContent = `${weather.temp.toFixed(1)} °م`;
+    document.getElementById("wHum").textContent = `${Math.round(weather.humidity)} %`;
+    document.getElementById("wWind").textContent = `${weather.wind.toFixed(1)} كم/س`;
+    document.getElementById("wDesc").textContent = weatherCodeText(weather.code) + (offline ? " (محفوظ)" : "");
+    const t = new Date(weather.time);
+    document.getElementById("wLastUpdated").textContent = `آخر تحديث للطقس (${weather.location}): ${t.toLocaleString("ar-EG")} ${offline ? "— وضع غير متصل" : ""}`;
+  }else{
+    document.getElementById("wTemp").textContent = "-- °م";
+    document.getElementById("wHum").textContent = "-- %";
+    document.getElementById("wWind").textContent = "-- كم/س";
+    document.getElementById("wDesc").textContent = farm ? "جاري الجلب..." : "بانتظار الموقع";
+    document.getElementById("wLastUpdated").textContent = farm ? "لم يتم جلب الطقس لهذه المزرعة بعد." : "أضف مزرعة وحدد موقعها بالـ GPS لبدء تحديث الطقس التلقائي.";
+  }
+}
+
+function renderWeatherBar(offline=false){
+  const farm = getActiveFarm();
+  document.getElementById("wLoc").textContent = farm ? `${farm.gov} - ${farm.dist}` : "غير محدد";
+  if(weather && Number.isFinite(weather.temp)){
+    document.getElementById("wTemp").textContent = `${weather.temp.toFixed(1)} °م`;
+    document.getElementById("wHum").textContent = `${Math.round(weather.humidity)} %`;
+    document.getElementById("wWind").textContent = `${weather.wind.toFixed(1)} كم/س`;
+    document.getElementById("wDesc").textContent = weatherCodeText(weather.code) + (offline ? " (محفوظ)" : "");
+    const t = new Date(weather.time);
+    document.getElementById("wLastUpdated").textContent = `آخر تحديث للطقس (${weather.location}): ${t.toLocaleString("ar-EG")} ${offline ? "— وضع غير متصل" : ""}`;
+  }else{
+    document.getElementById("wTemp").textContent = "-- °م";
+    document.getElementById("wHum").textContent = "-- %";
+    document.getElementById("wWind").textContent = "-- كم/س";
+    document.getElementById("wDesc").textContent = "غير متوفر";
+  }
+}
+
+function startWeatherTimer(){
+  if(countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(()=>{
+    countdown--;
+    if(countdown <= 0){
+      countdown = REFRESH_SECONDS;
+      fetchWeather(false);
+    }
+    const m = String(Math.floor(countdown/60)).padStart(2,"0");
+    const s = String(countdown%60).padStart(2,"0");
+    document.getElementById("wCountdown").textContent = `⏱️ التحديث القادم: ${m}:${s}`;
+  }, 1000);
+}
+
+// ================= NAVIGATION =================
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click", ()=> switchTab(btn.dataset.tab));
+});
+function switchTab(id){
+  document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));
+  document.querySelector(`.tab[data-tab="${id}"]`).classList.add("active");
+  document.getElementById(id).classList.add("active");
+  if(id === "reportPanel") renderReport();
+  if(id === "weightPanel") renderWeightPanel();
+}
+
+// ================= SELECTOR BAR =================
+function renderSelectors(){
+  const selF = document.getElementById("selFarm");
+  selF.innerHTML = state.farms.map(f=>`<option value="${f.id}">${f.name} (${f.dist})</option>`).join("");
+  if(getActiveFarm()) selF.value = getActiveFarm().id;
+
+  const farm = getActiveFarm();
+  const houses = farm ? state.houses.filter(h=>h.farmId===farm.id) : [];
+  const selH = document.getElementById("selHouse");
+  selH.innerHTML = houses.length ? houses.map(h=>`<option value="${h.id}">${h.name} (${h.capacity.toLocaleString("en")} طائر)</option>`).join("") : `<option value="">لا توجد عنابر</option>`;
+  if(getActiveHouse()) selH.value = getActiveHouse().id;
+
+  const house = getActiveHouse();
+  const flocks = house ? state.flocks.filter(fl=>fl.houseId===house.id) : [];
+  const selFl = document.getElementById("selFlock");
+  selFl.innerHTML = flocks.length ? flocks.map(fl=>`<option value="${fl.id}">${fl.name}</option>`).join("") : `<option value="">لا توجد قطعان</option>`;
+  if(getActiveFlock()) selFl.value = getActiveFlock().id;
+
+  const flock = getActiveFlock();
+  const pill = document.getElementById("activeSummary");
+  if(flock){
+    const age = calcAgeDays(flock.startDate);
+    const br = getBreed(flock.breedId);
+    pill.innerHTML = `<span>العمر: ${age} يوم</span><span>${br ? br.name : "—"}</span>`;
+  }else{
+    pill.innerHTML = `<span>لا يوجد قطيع نشط</span><span>—</span>`;
+  }
+}
+
+function onSelectFarm(){
+  state.activeFarmId = document.getElementById("selFarm").value;
+  const h = state.houses.find(x=>x.farmId===state.activeFarmId);
+  state.activeHouseId = h ? h.id : null;
+  const fl = h ? state.flocks.find(x=>x.houseId===h.id) : null;
+  state.activeFlockId = fl ? fl.id : null;
+  saveState();
+  syncActiveWeather();
+  renderAll();
+  fetchWeather(false);
+}
+function detectGPS(openTab=false){
+  const st = document.getElementById("gpsStatus");
+  if(openTab) switchTab("farmsPanel");
+  if(!navigator.geolocation){
+    if(st){ st.style.display="inline-block"; st.className="gps-status err"; st.textContent="المتصفح لا يدعم تحديد الموقع GPS."; }
+    return toast("المتصفح لا يدعم تحديد الموقع GPS.", true);
+  }
+  if(st){ st.style.display="inline-block"; st.className="gps-status loading"; st.textContent="⏳ جارٍ تحديد موقع المزرعة بدقة عبر GPS..."; }
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const lat = pos.coords.latitude.toFixed(4);
+      const lng = pos.coords.longitude.toFixed(4);
+      document.getElementById("farmLat").value = lat;
+      document.getElementById("farmLng").value = lng;
+      if(st){ st.className="gps-status ok"; st.textContent=`✅ تم تحديد الموقع بنجاح: (${lat}, ${lng}) — أدخل اسم المزرعة واضغط حفظ.`; }
+      toast("تم التقاط إحداثيات الـ GPS بنجاح!");
+    },
+    ()=>{
+      if(st){ st.className="gps-status err"; st.textContent="❌ تعذر تحديد الموقع. تأكد من تفعيل GPS والسماح للمتصفح بالوصول للموقع، أو اختر المحافظة والمركز يدويًا."; }
+      toast("تعذر تحديد الموقع (تحقق من إذن الموقع).", true);
+    },
+    { enableHighAccuracy:true, timeout:10000 }
+  );
+}
+
+function resetAllData(){
+  if(!confirm("هل أنت متأكد من مسح جميع المزارع والعنابر والقطعان والقراءات والبدء من جديد؟")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(WEATHER_KEY);
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  weatherMap = {};
+  weather = null;
+  renderAll();
+  toast("تم مسح جميع البيانات وإعادة ضبط التطبيق.");
+}
+
+function saveFarm(){
+  const name = document.getElementById("farmName").value.trim();
+  const gov = document.getElementById("farmGov").value;
+  const dist = document.getElementById("farmDist").value;
+  const lat = Number(document.getElementById("farmLat").value);
+  const lng = Number(document.getElementById("farmLng").value);
+  if(!name || !Number.isFinite(lat) || !Number.isFinite(lng)) return toast("أدخل اسم المزرعة والإحداثيات.", true);
+
+  const id = uid("farm");
+  state.farms.push({ id, name, gov, dist, lat, lng });
+  state.activeFarmId = id;
+  saveState();
+  resetFarmForm();
+  syncActiveWeather();
+  renderAll();
+  fetchWeather(true);
+  toast("تمت إضافة المزرعة وتفعيل جلب الطقس لها.");
+}
+function onSelectFlock(){
+  state.activeFlockId = document.getElementById("selFlock").value;
+  saveState();
+  renderAll();
+}
+
+// ================= SVG LINE CHART =================
+function buildGrowthSVG(flock){
+  if(!flock) return `<p class="desc" style="text-align:center;padding:24px">اختر قطيعًا لعرض منحنى النمو.</p>`;
+  const br = getBreed(flock.breedId);
+  const logs = getFlockLogs(flock.id);
+  const maxDay = Math.max(42, ...logs.map(l=>l.age));
+  const maxW = Math.max(...br.weights, ...logs.map(l=>l.weight), 1000) * 1.1;
+
+  const W = 680, H = 260, padL = 52, padR = 20, padT = 18, padB = 34;
+  const xPos = d => padL + (d / maxDay) * (W - padL - padR);
+  const yPos = w => H - padB - (w / maxW) * (H - padT - padB);
+
+  let grid = "";
+  for(let i=0;i<=4;i++){
+    const v = Math.round((maxW/4)*i);
+    const y = yPos(v);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e3ece7" stroke-dasharray="4"/>`;
+    grid += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#677872">${v}</text>`;
+  }
+  DAYS_POINTS.forEach(d=>{
+    const x = xPos(d);
+    grid += `<text x="${x}" y="${H-12}" text-anchor="middle" font-size="11" fill="#677872">${d}ي</text>`;
+  });
+
+  const targetPts = DAYS_POINTS.map((d,i)=>`${xPos(d).toFixed(1)},${yPos(br.weights[i]).toFixed(1)}`).join(" ");
+  const actualPts = logs.map(l=>`${xPos(l.age).toFixed(1)},${yPos(l.weight).toFixed(1)}`).join(" ");
+
+  const actualDots = logs.map(l=>`
+    <circle cx="${xPos(l.age).toFixed(1)}" cy="${yPos(l.weight).toFixed(1)}" r="4.5" fill="#176b50" stroke="#fff" stroke-width="1.5">
+      <title>العمر ${l.age} يوم: ${l.weight} جم</title>
+    </circle>`).join("");
+
+  return `
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+    ${grid}
+    <polyline fill="none" stroke="#d4941f" stroke-width="2.5" stroke-dasharray="6,4" points="${targetPts}"/>
+    ${logs.length ? `<polyline fill="none" stroke="#176b50" stroke-width="3" points="${actualPts}"/>${actualDots}` : ""}
+  </svg>`;
+}
+
+// ================= DASHBOARD =================
+function renderDashboard(){
+  const farm = getActiveFarm();
+  const house = getActiveHouse();
+  const flock = getActiveFlock();
+  const sub = document.getElementById("dashSubtitle");
+  const kpis = document.getElementById("dashKpis");
+  const alerts = document.getElementById("dashAlerts");
+
+  if(!farm || !house || !flock){
+    sub.textContent = "يرجى إضافة مزرعة وعنبر وقطيع من تبويب (المزارع والعنابر).";
+    kpis.innerHTML = "";
+    alerts.innerHTML = "";
+    document.getElementById("dashChart").innerHTML = "";
+    return;
+  }
+
+  const br = getBreed(flock.breedId);
+  const age = calcAgeDays(flock.startDate);
+  const live = getLiveBirds(flock);
+  const mort = getTotalMortality(flock.id);
+  const mortPct = flock.initialCount ? (mort/flock.initialCount)*100 : 0;
+  const lastLog = getLatestWeight(flock.id);
+  const targetW = Math.round(interpolateCurve(DAYS_POINTS, br.weights, lastLog ? lastLog.age : age));
+  const targetT = interpolateCurve(DAYS_POINTS, br.temps, age);
+  const diffPct = lastLog ? ((lastLog.weight - targetW)/targetW)*100 : 0;
+
+  sub.textContent = `${farm.name} (${farm.gov} - ${farm.dist}) • ${house.name} • ${flock.name} • السلالة: ${br.name}`;
+
+  kpis.innerHTML = `
+    <div class="kpi">
+      <small>العمر الحالي للقطيع</small>
+      <strong>${age} يوم</strong>
+      <span>تاريخ التسكين: ${flock.startDate}</span>
+    </div>
+    <div class="kpi ${mortPct>5?'bad':mortPct>3?'warn':''}">
+      <small>العدد الحي الحالي</small>
+      <strong>${live.toLocaleString("en")}</strong>
+      <span>النافق: ${mort} (${mortPct.toFixed(2)}%)</span>
+    </div>
+    <div class="kpi ${lastLog && diffPct<-5?'bad':lastLog && diffPct<-2?'warn':''}">
+      <small>آخر وزن مسجل / المستهدف</small>
+      <strong>${lastLog ? lastLog.weight + " جم" : "—"}</strong>
+      <span>المستهدف: ${targetW} جم ${lastLog ? `(${diffPct>0?'+':''}${diffPct.toFixed(1)}%)` : ""}</span>
+    </div>
+    <div class="kpi blue">
+      <small>الحرارة المستهدفة للعمر</small>
+      <strong>${targetT.toFixed(1)} °م</strong>
+      <span>الخارجية الآن: ${weather ? weather.temp.toFixed(1)+" °م" : "—"}</span>
+    </div>
+  `;
+
+  let alertList = [];
+  if(weather && weather.temp > 30) alertList.push(`<div class="status warn">⚠️ الحرارة الخارجية مرتفعة (${weather.temp.toFixed(1)} °م): تأكد من كفاءة التهوية النفقية وخلايا التبريد.</div>`);
+  if(weather && weather.temp < targetT - 12) alertList.push(`<div class="status blue">❄️ فارق كبير بين الحرارة الخارجية (${weather.temp.toFixed(1)} °م) وحرارة العنبر المطلوبة (${targetT.toFixed(1)} °م): راجع العزل وكفاءة الدفايات والتهوية الدنيا.</div>`);
+  if(lastLog && diffPct < -5) alertList.push(`<div class="status bad">📉 الوزن الفعلي أقل من مستهدف السلالة بأكثر من 5%. راجع استهلاك العلف والمياه والكثافة.</div>`);
+  alerts.innerHTML = alertList.join("");
+
+  document.getElementById("dashChart").innerHTML = buildGrowthSVG(flock);
+
+  const wImp = document.getElementById("dashWeatherImpact");
+  if(weather){
+    const dt = targetT - weather.temp;
+    const humNote = weather.humidity > 75 ? "رطوبة خارجية عالية قد تبطئ تجفيف الفرشة وتقلل كفاءة التبريد." : weather.humidity < 35 ? "هواء خارجي جاف؛ راقب الترطيب وتقليل الغبار." : "رطوبة خارجية معتدلة ومناسبة للتهوية.";
+    const windNote = weather.wind > 20 ? "رياح نشطة قد تسبب تيارات هواء مفاجئة؛ اضبط فتحات الهواء (الإنلت)." : "سرعة رياح هادئة إلى معتدلة.";
+    wImp.innerHTML = `
+      <div class="status ${dt>10?'blue':dt<0?'warn':'good'}">
+        الفرق الحراري (المستهدف - الخارج): <b>${dt>0?'+':''}${dt.toFixed(1)} °م</b><br>
+        ${dt > 10 ? "يحتاج العنبر لحمل تدفئة مرتفع مع الحفاظ على التهوية الدنيا لتجديد الأكسجين." : dt < 0 ? "الجو الخارجي أدفأ من المطلوب للطيور؛ اعتمد على التهوية الفعالة وتجنب التدفئة." : "الظروف الخارجية معتدلة وتساعد على استقرار التحكم البيئي."}
+      </div>
+      <div class="status good" style="margin-top:10px">💧 ${humNote}<br>🌬️ ${windNote}</div>
+    `;
+  }else{
+    wImp.innerHTML = `<div class="status warn">لا توجد بيانات طقس حالية. اضغط "تحديث الآن" بالأعلى.</div>`;
+  }
+}
+
+// ================= WEIGHT & GROWTH PANEL =================
+function renderWeightPanel(){
+  const flock = getActiveFlock();
+  document.getElementById("logDate").value = new Date().toISOString().slice(0,10);
+  fillExpectedAge();
+  document.getElementById("growthChart").innerHTML = buildGrowthSVG(flock);
+
+  const tbody = document.getElementById("logsTableBody");
+  const gkpis = document.getElementById("growthKpis");
+  if(!flock){
+    tbody.innerHTML = `<tr><td colspan="9">لا يوجد قطيع نشط.</td></tr>`;
+    gkpis.innerHTML = "";
+    return;
+  }
+
+  const br = getBreed(flock.breedId);
+  const logs = getFlockLogs(flock.id);
+  const totalMort = getTotalMortality(flock.id);
+  const mortPct = flock.initialCount ? (totalMort/flock.initialCount)*100 : 0;
+  const last = logs.length ? logs[logs.length-1] : null;
+  const first = logs.length ? logs[0] : null;
+  const adg = (last && first && last.age > first.age) ? (last.weight - first.weight)/(last.age - first.age) : (last && last.age>0 ? last.weight/last.age : 0);
+  const targetLast = last ? Math.round(interpolateCurve(DAYS_POINTS, br.weights, last.age)) : 0;
+  const devPct = (last && targetLast) ? ((last.weight - targetLast)/targetLast)*100 : 0;
+
+  gkpis.innerHTML = `
+    <div class="kpi"><small>معدل النمو اليومي (ADG)</small><strong>${adg.toFixed(1)} جم/يوم</strong><span>محسوب من سجل القراءات</span></div>
+    <div class="kpi ${devPct<-5?'bad':devPct<-2?'warn':''}"><small>الانحراف عن المستهدف</small><strong>${devPct>0?'+':''}${devPct.toFixed(1)}%</strong><span>عند آخر قراءة مسجلة</span></div>
+    <div class="kpi ${mortPct>5?'bad':mortPct>3?'warn':''}"><small>إجمالي النافق</small><strong>${totalMort} طائر</strong><span>${mortPct.toFixed(2)}% من القطيع</span></div>
+    <div class="kpi"><small>عدد القراءات المسجلة</small><strong>${logs.length}</strong><span>سجل متابعة الدورة</span></div>
+  `;
+
+  if(!logs.length){
+    tbody.innerHTML = `<tr><td colspan="9">لا توجد قراءات مسجلة بعد.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = logs.map(l=>{
+    const tW = Math.round(interpolateCurve(DAYS_POINTS, br.weights, l.age));
+    const diff = l.weight - tW;
+    const pct = tW ? (diff/tW)*100 : 0;
+    const cls = Math.abs(pct)<=3 ? "good" : Math.abs(pct)<=7 ? "warn" : "bad";
+    return `
+      <tr>
+        <td>${l.date}</td>
+        <td><b>${l.age}</b></td>
+        <td>${l.sample}</td>
+        <td><b>${l.weight}</b></td>
+        <td>${tW}</td>
+        <td><span class="tag ${cls}">${diff>0?'+':''}${diff} (${pct.toFixed(1)}%)</span></td>
+        <td>${l.mortality}</td>
+        <td>${l.note || "—"}</td>
+        <td><button class="btn danger sm" onclick="deleteWeightLog('${l.id}')">حذف</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function fillExpectedAge(){
+  const flock = getActiveFlock();
+  if(flock) document.getElementById("logAge").value = calcAgeDays(flock.startDate);
+}
+
+function addWeightLog(){
+  const flock = getActiveFlock();
+  if(!flock) return toast("اختر قطيعًا أولاً.", true);
+  const date = document.getElementById("logDate").value || new Date().toISOString().slice(0,10);
+  const age = Number(document.getElementById("logAge").value);
+  const sample = Number(document.getElementById("logSample").value) || 50;
+  const weight = Number(document.getElementById("logWeight").value);
+  const mortality = Number(document.getElementById("logMort").value) || 0;
+  const note = document.getElementById("logNote").value.trim();
+
+  if(!Number.isFinite(age) || age < 0 || !weight || weight <= 0){
+    return toast("أدخل عمرًا ومتوسط وزن صحيحين.", true);
+  }
+  state.logs.push({ id: uid("log"), flockId: flock.id, date, age, sample, weight, mortality, note });
+  saveState();
+  document.getElementById("logWeight").value = "";
+  document.getElementById("logMort").value = "0";
+  document.getElementById("logNote").value = "";
+  renderAll();
+  toast("تم حفظ قراءة الوزن والنفوق بنجاح.");
+}
+
+function deleteWeightLog(id){
+  state.logs = state.logs.filter(l=>l.id!==id);
+  saveState();
+  renderAll();
+  toast("تم حذف القراءة.");
+}
+
+// ================= HEATING & VENTILATION =================
+function syncHvacInputs(){
+  const house = getActiveHouse();
+  const flock = getActiveFlock();
+  if(flock){
+    const age = calcAgeDays(flock.startDate);
+    document.getElementById("heatAge").value = age;
+    document.getElementById("cliAge").value = age;
+    document.getElementById("ventBirds").value = getLiveBirds(flock);
+    const last = getLatestWeight(flock.id);
+    const br = getBreed(flock.breedId);
+    const estW = last ? last.weight : interpolateCurve(DAYS_POINTS, br.weights, age);
+    document.getElementById("ventKg").value = (estW/1000).toFixed(2);
+  }
+  if(house){
+    document.getElementById("ventFans").value = house.fans;
+    document.getElementById("ventFanCap").value = house.fanCap;
+    document.getElementById("ventWidth").value = house.width;
+    document.getElementById("ventLength").value = house.length;
+  }
+}
+
+function calcHeating(silent=false){
+  const flock = getActiveFlock();
+  const br = flock ? getBreed(flock.breedId) : state.breeds[0];
+  const age = Number(document.getElementById("heatAge").value) || 1;
+  const inT = Number(document.getElementById("heatInsideTemp").value);
+  const inRh = Number(document.getElementById("heatInsideRh").value);
+  const targetT = interpolateCurve(DAYS_POINTS, br.temps, age);
+  const dIn = inT - targetT;
+  const outT = weather ? weather.temp : null;
+
+  let loadMsg = "", loadCls = "good";
+  if(dIn < -1.5){
+    loadCls = "bad";
+    loadMsg = "الحرارة الداخلية أقل من المطلوب للسلالة؛ ارفع كفاءة التدفئة وتفقد تسريب الهواء وتوزيع الكتاكيت.";
+  }else if(dIn > 1.5){
+    loadCls = "warn";
+    loadMsg = "الحرارة الداخلية أعلى من المطلوب؛ قلل الدفايات أو زِد التهوية تدريجيًا دون تيار هواء مباشر.";
+  }else{
+    loadMsg = "الحرارة الداخلية قريبة من المستهدف؛ استمر في مراقبة سلوك الطيور.";
+  }
+
+  let extMsg = "";
+  if(outT !== null){
+    const diffOut = targetT - outT;
+    if(diffOut > 12) extMsg = `❄️ فرق كبير بين الخارج (${outT.toFixed(1)} °م) والمستهدف (${targetT.toFixed(1)} °م) — يتطلب حمل تدفئة مرتفع وعزل محكم مع الحفاظ على التهوية الدنيا.`;
+    else if(diffOut > 4) extMsg = `🌤️ فرق متوسط (${diffOut.toFixed(1)} °م) — تدفئة معتدلة ومستقرة.`;
+    else if(diffOut >= -2) extMsg = `☀️ الطقس الخارجي (${outT.toFixed(1)} °م) قريب من المطلوب — يمكن تقليل التدفئة وتوفير الوقود.`;
+    else extMsg = `🔥 الطقس الخارجي (${outT.toFixed(1)} °م) أدفأ من المستهدف — أوقف التدفئة واعتمد على التهوية والتبريد.`;
+  }
+
+  document.getElementById("heatOut").innerHTML = `
+    <div class="grid-4" style="margin-top:14px">
+      <div class="kpi"><small>المستهدف (${br.name})</small><strong>${targetT.toFixed(1)} °م</strong><span>عند عمر ${age} يوم</span></div>
+      <div class="kpi"><small>المقاسة بالداخل</small><strong>${inT.toFixed(1)} °م</strong><span>الفرق: ${dIn>0?'+':''}${dIn.toFixed(1)} °م</span></div>
+      <div class="kpi blue"><small>الحرارة الخارجية الحية</small><strong>${outT!==null ? outT.toFixed(1)+" °م" : "—"}</strong><span>الرطوبة: ${weather?Math.round(weather.humidity)+"%":"—"}</span></div>
+      <div class="kpi"><small>الرطوبة الداخلية</small><strong>${inRh}%</strong><span>النطاق الشائع 50–70%</span></div>
+    </div>
+    <div class="status ${loadCls}">${loadMsg}</div>
+    ${extMsg ? `<div class="status blue">${extMsg}</div>` : ""}
+  `;
+}
+
+function calcVentilation(silent=false){
+  const birds = Number(document.getElementById("ventBirds").value) || 0;
+  const kg = Number(document.getElementById("ventKg").value) || 0;
+  const rate = Number(document.getElementById("ventRate").value) || 0;
+  const fans = Number(document.getElementById("ventFans").value) || 0;
+  const cap = Number(document.getElementById("ventFanCap").value) || 0;
+  const w = Number(document.getElementById("ventWidth").value) || 0;
+  const l = Number(document.getElementById("ventLength").value) || 0;
+  const mode = document.getElementById("ventMode").value;
+
+  if(birds<=0 || kg<=0 || rate<=0){
+    if(!silent) toast("راجع القيم المدخلة للتهوية.", true);
+    return;
+  }
+
+  const liveTons = (birds * kg) / 1000;
+  const required = birds * kg * rate;
+  const available = fans * cap;
+  const coverage = required ? (available / required) * 100 : 0;
+  const neededFans = cap > 0 ? Math.ceil(required / cap) : 0;
+  const area = w * l;
+
+  let rec = [];
+  if(weather){
+    if(weather.humidity > 75) rec.push("💧 الرطوبة الخارجية عالية: ركّز على سرعة سحب الهواء لتجنب بلل الفرشة.");
+    if(weather.temp > 30) rec.push("🔥 الحرارة الخارجية مرتفعة: يُفضّل التبديل للتهوية النفقية مع تشغيل خلايا التبريد بحذر.");
+    if(weather.wind > 20) rec.push("🌬️ الرياح الخارجية قوية: قلل فتحات الهواء المواجهة للريح لتفادي التيارات الباردة.");
+  }
+  const modeText = mode==="min"?"تهوية دنيا":mode==="trans"?"تهوية انتقالية":"تهوية نفقية";
+
+  document.getElementById("ventOut").innerHTML = `
+    <div class="grid-4" style="margin-top:14px">
+      <div class="kpi"><small>الوزن الحي الكلي</small><strong>${liveTons.toFixed(2)} طن</strong><span>${birds.toLocaleString("en")} طائر</span></div>
+      <div class="kpi"><small>معدل الهواء المطلوب</small><strong>${Math.round(required).toLocaleString("en")}</strong><span>م³/ساعة (${modeText})</span></div>
+      <div class="kpi ${available>=required?'':'bad'}"><small>سعة المراوح المتاحة</small><strong>${Math.round(available).toLocaleString("en")}</strong><span>التغطية: ${coverage.toFixed(1)}%</span></div>
+      <div class="kpi blue"><small>عدد المراوح المطلوب نظريًا</small><strong>${neededFans || "—"}</strong><span>المساحة: ${area?area.toFixed(1)+" م²":"—"}</span></div>
+    </div>
+    <div class="status ${available>=required?'good':'bad'}">
+      ${available>=required ? "✅ سعة المراوح تغطي الاحتياج الحسابي المدخل." : "⚠️ سعة المراوح أقل من الاحتياج الحسابي؛ راجع عدد المراوح أو معدل التهوية أو الضغط الساكن."}
+    </div>
+    ${rec.length ? `<div class="status blue">${rec.join("<br>")}</div>` : ""}
+  `;
+}
+
+// ================= CLIMATE STATUS =================
+function calcClimate(silent=false){
+  const t = Number(document.getElementById("cliTemp").value);
+  const rh = Number(document.getElementById("cliRh").value);
+  const age = Number(document.getElementById("cliAge").value) || 1;
+  const flock = getActiveFlock();
+  const br = flock ? getBreed(flock.breedId) : state.breeds[0];
+  const target = interpolateCurve(DAYS_POINTS, br.temps, age);
+
+  // Simplified Temperature-Humidity Index (THI)
+  const thi = t - (0.55 - 0.0055 * rh) * (t - 14.5);
+  let thiLabel = "مريح", thiCls = "good";
+  if(thi >= 28){ thiLabel = "إجهاد حراري مرتفع"; thiCls = "bad"; }
+  else if(thi >= 25){ thiLabel = "بداية إجهاد حراري / انتباه"; thiCls = "warn"; }
+
+  const notes = [];
+  if(t < target - 2) notes.push("الحرارة الداخلية أقل بوضوح من المستهدف لعمر القطيع.");
+  else if(t > target + 2) notes.push("الحرارة الداخلية أعلى بوضوح من المستهدف لعمر القطيع.");
+  else notes.push("الحرارة الداخلية قريبة من المستهدف.");
+
+  if(rh < 50) notes.push("الرطوبة الداخلية منخفضة نسبيًا؛ راقب الغبار.");
+  else if(rh > 70) notes.push("الرطوبة الداخلية مرتفعة؛ راقب الفرشة والأمونيا وزد التهوية الدنيا.");
+  else notes.push("الرطوبة الداخلية ضمن النطاق الجيد (50–70%).");
+
+  document.getElementById("climateOut").innerHTML = `
+    <div class="grid-4" style="margin-top:14px">
+      <div class="kpi"><small>المستهدف للعمر</small><strong>${target.toFixed(1)} °م</strong><span>${br.name}</span></div>
+      <div class="kpi"><small>الداخل (حرارة / رطوبة)</small><strong>${t.toFixed(1)}° / ${rh}%</strong><span>قياس يدوي</span></div>
+      <div class="kpi blue"><small>الخارج (Open-Meteo)</small><strong>${weather?weather.temp.toFixed(1)+"° / "+Math.round(weather.humidity)+"%":"—"}</strong><span>مباشر</span></div>
+      <div class="kpi ${thiCls==='bad'?'bad':thiCls==='warn'?'warn':''}"><small>مؤشر الإجهاد المبسط (THI)</small><strong>${thi.toFixed(1)}</strong><span>${thiLabel}</span></div>
+    </div>
+    <div class="status ${thiCls}">${notes.join("<br>")}</div>
+  `;
+}
+
+// ================= FARMS, HOUSES & FLOCKS =================
+function initGovs(){
+  const gSel = document.getElementById("farmGov");
+  gSel.innerHTML = Object.keys(EGYPT_LOCS).map(g=>`<option value="${g}">${g}</option>`).join("");
+  gSel.value = "المنوفية";
+  populateDistricts();
+}
+function populateDistricts(){
+  const g = document.getElementById("farmGov").value;
+  const dSel = document.getElementById("farmDist");
+  const dists = Object.keys(EGYPT_LOCS[g] || {});
+  dSel.innerHTML = dists.map(d=>`<option value="${d}">${d}</option>`).join("");
+  applyDistrictCoords();
+}
+function applyDistrictCoords(){
+  const g = document.getElementById("farmGov").value;
+  const d = document.getElementById("farmDist").value;
+  const coords = EGYPT_LOCS[g] && EGYPT_LOCS[g][d];
+  if(coords){
+    document.getElementById("farmLat").value = coords[0];
+    document.getElementById("farmLng").value = coords[1];
+  }
+}
+
+function detectGPS(){
+  if(!navigator.geolocation) return toast("المتصفح لا يدعم تحديد الموقع GPS.", true);
+  toast("جاري تحديد موقعك...");
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      document.getElementById("farmLat").value = pos.coords.latitude.toFixed(4);
+      document.getElementById("farmLng").value = pos.coords.longitude.toFixed(4);
+      toast("تم التقاط الإحداثيات بنجاح! يمكنك الآن حفظ المزرعة.");
+    },
+    err=>{
+      toast("تعذر تحديد الموقع (تأكد من السماح بالوصول للموقع).", true);
+    },
+    { enableHighAccuracy:true, timeout:10000 }
+  );
+}
+
+function saveFarm(){
+  const name = document.getElementById("farmName").value.trim();
+  const gov = document.getElementById("farmGov").value;
+  const dist = document.getElementById("farmDist").value;
+  const lat = Number(document.getElementById("farmLat").value);
+  const lng = Number(document.getElementById("farmLng").value);
+  if(!name || !Number.isFinite(lat) || !Number.isFinite(lng)) return toast("أدخل اسم المزرعة والإحداثيات.", true);
+
+  const id = uid("farm");
+  state.farms.push({ id, name, gov, dist, lat, lng });
+  state.activeFarmId = id;
+  saveState();
+  resetFarmForm();
+  renderAll();
+  fetchWeather(true);
+  toast("تمت إضافة المزرعة وتفعيلها.");
+}
+function resetFarmForm(){ document.getElementById("farmName").value = ""; }
+function deleteFarm(id){
+  if(state.farms.length <= 1) return toast("يجب الإبقاء على مزرعة واحدة على الأقل.", true);
+  state.farms = state.farms.filter(f=>f.id!==id);
+  const removedHouses = state.houses.filter(h=>h.farmId===id).map(h=>h.id);
+  state.houses = state.houses.filter(h=>h.farmId!==id);
+  const removedFlocks = state.flocks.filter(fl=>removedHouses.includes(fl.houseId)).map(fl=>fl.id);
+  state.flocks = state.flocks.filter(fl=>!removedHouses.includes(fl.houseId));
+  state.logs = state.logs.filter(l=>!removedFlocks.includes(l.flockId));
+  if(state.activeFarmId === id) state.activeFarmId = state.farms[0].id;
+  saveState();
+  renderAll();
+  toast("تم حذف المزرعة.");
+}
+
+function addHouse(){
+  const farm = getActiveFarm();
+  if(!farm) return toast("أضف مزرعة أولاً.", true);
+  const name = document.getElementById("houseName").value.trim();
+  const capacity = Number(document.getElementById("houseCap").value) || 0;
+  const length = Number(document.getElementById("houseLen").value) || 0;
+  const width = Number(document.getElementById("houseWid").value) || 0;
+  const fans = Number(document.getElementById("houseFans").value) || 0;
+  const fanCap = Number(document.getElementById("houseFanCap").value) || 0;
+  if(!name) return toast("أدخل اسم العنبر.", true);
+
+  const id = uid("house");
+  state.houses.push({ id, farmId: farm.id, name, length, width, fans, fanCap, capacity });
+  state.activeHouseId = id;
+  saveState();
+  document.getElementById("houseName").value = "";
+  renderAll();
+  toast("تمت إضافة العنبر.");
+}
+function deleteHouse(id){
+  state.houses = state.houses.filter(h=>h.id!==id);
+  state.flocks = state.flocks.filter(fl=>fl.houseId!==id);
+  if(state.activeHouseId === id) state.activeHouseId = null;
+  saveState();
+  renderAll();
+  toast("تم حذف العنبر.");
+}
+
+function addFlock(){
+  const house = getActiveHouse();
+  if(!house) return toast("أضف/اختر عنبرًا أولاً.", true);
+  const name = document.getElementById("flockName").value.trim();
+  const breedId = document.getElementById("flockBreed").value;
+  const startDate = document.getElementById("flockDate").value || new Date().toISOString().slice(0,10);
+  const initialCount = Number(document.getElementById("flockCount").value) || 0;
+  if(!name || initialCount<=0) return toast("أدخل اسم الدورة وعدد الطيور.", true);
+
+  const id = uid("flock");
+  state.flocks.push({ id, houseId: house.id, name, breedId, startDate, initialCount });
+  state.activeFlockId = id;
+  saveState();
+  document.getElementById("flockName").value = "";
+  renderAll();
+  toast("تمت إضافة الدورة وتفعيلها.");
+}
+function deleteFlock(id){
+  state.flocks = state.flocks.filter(fl=>fl.id!==id);
+  state.logs = state.logs.filter(l=>l.flockId!==id);
+  if(state.activeFlockId === id) state.activeFlockId = null;
+  saveState();
+  renderAll();
+  toast("تم حذف الدورة.");
+}
+
+function renderFarmsPanel(){
+  document.getElementById("flockDate").value = new Date().toISOString().slice(0,10);
+  document.getElementById("flockBreed").innerHTML = state.breeds.map(b=>`<option value="${b.id}">${b.name}</option>`).join("");
+
+  document.getElementById("farmsTableBody").innerHTML = state.farms.map(f=>{
+    const hc = state.houses.filter(h=>h.farmId===f.id).length;
+    return `
+      <tr>
+        <td><b>${f.name}</b></td>
+        <td>${f.gov} - ${f.dist}</td>
+        <td dir="ltr">${f.lat.toFixed(4)}, ${f.lng.toFixed(4)}</td>
+        <td>${hc}</td>
+        <td><button class="btn danger sm" onclick="deleteFarm('${f.id}')">حذف</button></td>
+      </tr>`;
+  }).join("");
+
+  const farm = getActiveFarm();
+  const houses = farm ? state.houses.filter(h=>h.farmId===farm.id) : [];
+  document.getElementById("housesTableBody").innerHTML = houses.length ? houses.map(h=>`
+    <tr>
+      <td><b>${h.name}</b></td>
+      <td>${(h.length*h.width).toFixed(0)} م²</td>
+      <td>${h.fans} × ${h.fanCap.toLocaleString("en")}</td>
+      <td>${h.capacity.toLocaleString("en")}</td>
+      <td><button class="btn danger sm" onclick="deleteHouse('${h.id}')">حذف</button></td>
+    </tr>`).join("") : `<tr><td colspan="5">لا توجد عنابر في هذه المزرعة.</td></tr>`;
+
+  const house = getActiveHouse();
+  const flocks = house ? state.flocks.filter(fl=>fl.houseId===house.id) : [];
+  document.getElementById("flocksTableBody").innerHTML = flocks.length ? flocks.map(fl=>{
+    const br = getBreed(fl.breedId);
+    return `
+      <tr>
+        <td><b>${fl.name}</b></td>
+        <td>${br?br.name:"—"}</td>
+        <td>${fl.startDate} (${calcAgeDays(fl.startDate)}ي)</td>
+        <td>${getLiveBirds(fl).toLocaleString("en")}</td>
+        <td><button class="btn danger sm" onclick="deleteFlock('${fl.id}')">حذف</button></td>
+      </tr>`;
+  }).join("") : `<tr><td colspan="5">لا توجد دورات في هذا العنبر.</td></tr>`;
+}
+
+// ================= BREEDS DATABASE =================
+function renderBreedsPanel(){
+  document.getElementById("breedsTableBody").innerHTML = state.breeds.map(b=>`
+    <tr>
+      <td><b>${b.name}</b></td>
+      <td>${b.type}</td>
+      <td dir="ltr">${b.weights.join(" , ")}</td>
+      <td dir="ltr">${b.temps.join(" , ")}</td>
+      <td>
+        <button class="btn secondary sm" onclick="editBreed('${b.id}')">تعديل</button>
+        <button class="btn danger sm" onclick="deleteBreed('${b.id}')">حذف</button>
+      </td>
+    </tr>`).join("");
+}
+
+function editBreed(id){
+  const b = state.breeds.find(x=>x.id===id);
+  if(!b) return;
+  document.getElementById("brEditId").value = b.id;
+  document.getElementById("brName").value = b.name;
+  document.getElementById("brType").value = b.type;
+  document.getElementById("brTemp0").value = b.temps[0];
+  document.getElementById("brWeights").value = b.weights.join(", ");
+  document.getElementById("brTemps").value = b.temps.join(", ");
+}
+
+function resetBreedForm(){
+  document.getElementById("brEditId").value = "";
+  document.getElementById("brName").value = "";
+  document.getElementById("brWeights").value = "";
+  document.getElementById("brTemps").value = "";
+}
+
+function saveBreed(){
+  const id = document.getElementById("brEditId").value;
+  const name = document.getElementById("brName").value.trim();
+  const type = document.getElementById("brType").value.trim() || "دجاج لاحم";
+  const wArr = document.getElementById("brWeights").value.split(",").map(s=>Number(s.trim())).filter(n=>Number.isFinite(n)&&n>0);
+  const tArr = document.getElementById("brTemps").value.split(",").map(s=>Number(s.trim())).filter(n=>Number.isFinite(n)&&n>0);
+  if(!name || wArr.length !== 7 || tArr.length !== 7){
+    return toast("أدخل اسم السلالة و7 قيم للأوزان و7 قيم للحرارة.", true);
+  }
+  if(id){
+    const b = state.breeds.find(x=>x.id===id);
+    if(b){ b.name=name; b.type=type; b.weights=wArr; b.temps=tArr; }
+  }else{
+    state.breeds.push({ id: uid("br"), name, type, weights: wArr, temps: tArr });
+  }
+  saveState();
+  resetBreedForm();
+  renderAll();
+  toast("تم حفظ السلالة بنجاح.");
+}
+
+function deleteBreed(id){
+  if(state.breeds.length <= 1) return toast("يجب الإبقاء على سلالة واحدة على الأقل.", true);
+  state.breeds = state.breeds.filter(b=>b.id!==id);
+  saveState();
+  renderAll();
+  toast("تم حذف السلالة.");
+}
+
+// ================= REPORTS & CSV =================
+function renderReport(){
+  const farm = getActiveFarm();
+  const house = getActiveHouse();
+  const flock = getActiveFlock();
+  const box = document.getElementById("reportContent");
+  if(!farm || !house || !flock){
+    box.innerHTML = `<p class="desc">اختر قطيعًا لعرض التقرير.</p>`;
+    return;
+  }
+  const br = getBreed(flock.breedId);
+  const logs = getFlockLogs(flock.id);
+  const totalMort = getTotalMortality(flock.id);
+  const live = getLiveBirds(flock);
+  const mortPct = flock.initialCount ? (totalMort/flock.initialCount)*100 : 0;
+
+  box.innerHTML = `
+    <div class="grid-4" style="margin-bottom:14px">
+      <div class="kpi"><small>المزرعة / العنبر</small><strong>${farm.name}</strong><span>${house.name} (${farm.gov} - ${farm.dist})</span></div>
+      <div class="kpi"><small>القطيع / السلالة</small><strong>${flock.name}</strong><span>${br.name} • عمر ${calcAgeDays(flock.startDate)} يوم</span></div>
+      <div class="kpi"><small>العدد الأولي / الحي</small><strong>${live.toLocaleString("en")}</strong><span>الأولي: ${flock.initialCount.toLocaleString("en")}</span></div>
+      <div class="kpi"><small>النافق الكلي</small><strong>${totalMort} (${mortPct.toFixed(2)}%)</strong><span>تاريخ التقرير: ${new Date().toLocaleDateString("ar-EG")}</span></div>
+    </div>
+    <div class="chart-box" style="margin-bottom:14px">${buildGrowthSVG(flock)}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>العمر</th><th>العينة</th><th>الوزن الفعلي (جم)</th><th>المستهدف (جم)</th><th>النافق</th><th>ملاحظات</th></tr></thead>
+        <tbody>
+          ${logs.length ? logs.map(l=>`<tr><td>${l.date}</td><td>${l.age}</td><td>${l.sample}</td><td>${l.weight}</td><td>${Math.round(interpolateCurve(DAYS_POINTS,br.weights,l.age))}</td><td>${l.mortality}</td><td>${l.note||"—"}</td></tr>`).join("") : `<tr><td colspan="7">لا توجد قراءات.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function exportCSV(){
+  const flock = getActiveFlock();
+  if(!flock) return toast("لا يوجد قطيع نشط.", true);
+  const br = getBreed(flock.breedId);
+  const logs = getFlockLogs(flock.id);
+  const rows = [["التاريخ","العمر (يوم)","العينة","الوزن الفعلي (جم)","المستهدف (جم)","النافق","ملاحظات"]];
+  logs.forEach(l=>{
+    rows.push([l.date, l.age, l.sample, l.weight, Math.round(interpolateCurve(DAYS_POINTS,br.weights,l.age)), l.mortality, `"${(l.note||"").replace(/"/g,'""')}"`]);
+  });
+  const csv = "\uFEFF" + rows.map(r=>r.join(",")).join("\n");
+  const blob = new Blob([csv], { type:"text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `BroilerSmart_${flock.name.replace(/\s+/g,"_")}.csv`;
+  a.click();
+  toast("تم تصدير ملف CSV بنجاح.");
+}
+
+// ================= MASTER RENDER =================
+function renderAll(){
+  const ob = document.getElementById("onboardingBox");
+  if(ob) ob.style.display = state.farms.length === 0 ? "block" : "none";
+  syncActiveWeather();
+  renderSelectors();
+  renderWeatherBar(!weather);
+  renderDashboard();
+  renderWeightPanel();
+  syncHvacInputs();
+  calcHeating(true);
+  calcVentilation(true);
+  calcClimate(true);
+  renderFarmsPanel();
+  renderBreedsPanel();
+  renderReport();
+}
+
+// ================= INIT =================
+document.getElementById("year").textContent = new Date().getFullYear();
+initGovs();
+renderAll();
+if(getActiveFarm()) fetchWeather(false);
+startWeatherTimer();
+</script>
+</body>
+</html>
